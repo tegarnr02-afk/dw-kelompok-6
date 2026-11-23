@@ -5,7 +5,7 @@
 | Kelompok | 6 |
 | Proses bisnis | Kinerja Sales vs Target |
 | Sumber data | AdventureWorks (SQL only) melalui data warehouse star schema MySQL (Star Schema V2) |
-| Penyusun | Dashboard Developer (Anggota 5) |
+| Penyusun | Michael Krisna (NPM 23082010044) Dashboard Developer|
 | Dokumen acuan | `docs/pertanyaan-bisnis.md` (versi terbaru) |
 
 ## 1. Tujuan Dashboard
