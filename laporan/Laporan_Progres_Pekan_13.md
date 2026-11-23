@@ -21,7 +21,7 @@ Status         : Hijau
 
 ---
 
-## 2. Kendala Pengerjaan (Teknis)
+## 2. Kendala Pengerjaan
 
 - **Penamaan Tabel Sumber:** Kueri rekonsiliasi sempat galat karena merujuk pada `salesorderdetail`, lalu diperbaiki menjadi `sales_salesorderdetail` sesuai struktur MySQL `adventureworks` hingga cocok 100% (121.317 baris).
 - **Durasi Eksekusi Data Besar:** Pemrosesan 121.317 baris pada `fact_sales` memakan waktu sekitar 5 menit 4 detik di terminal, sehingga pengujian logika dilakukan per file `.ktr` terlebih dahulu sebelum menjalankan orkestrasi penuh.
