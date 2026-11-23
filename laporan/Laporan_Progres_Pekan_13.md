@@ -16,7 +16,7 @@ Status         : Hijau
 | 3 | Minimal satu dimensi SCD tipe 2 | [Eka Wahyudinarti] | Selesai | [scd2_salesperson.png](https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/docs/Screenshoot/scd2_salesperson.png) |
 | 4 | Transformasi fakta | [Eka Wahyudinarti] | Selesai | [t1_fact_sales.ktr](https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/etl/t1_fact_sales.ktr), [t2_fact_sales_quota.ktr](https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/etl/t2_fact_sales_quota.ktr) |
 | 5 | etl/job_utama.kjb | [Eka Wahyudinarti] | Selesai | [job_utama.kjb](https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/etl/job_utama.kjb) |
-| 6 | Rekonsiliasi | [Eka Wahyudinarti] | Selesai | [rekonsiliasi_jumlah_baris_dw.jpeg](https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/docs/Screenshoot/rekonsiliasi_jumlah_baris_dw.jpeg), [rekonsiliasi_sumber_vs_dw.jpeg] (https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/docs/Screenshoot/rekonsiliasi_sumber_vs_dw.jpeg) |
+| 6 | Rekonsiliasi | [Eka Wahyudinarti] | Selesai | [rekonsiliasi_jumlah_baris_dw.jpeg](https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/docs/Screenshoot/rekonsiliasi_jumlah_baris_dw.jpeg), [rekonsiliasi_sumber_vs_dw.jpeg](https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/docs/Screenshoot/rekonsiliasi_sumber_vs_dw.jpeg) |
 | 7 | Laporan pekan 13 | [Rika Nurul Ain] | Selesai | [Laporan_Progres_Pekan_13.md](https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/Laporan/Laporan_Progres_Pekan_13.md) |
 
 ---
