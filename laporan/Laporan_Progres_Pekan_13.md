@@ -1,6 +1,6 @@
 # Laporan Progres Proyek — Pekan 13
 
-N# Laporan Progres Pekan 13
+# Laporan Progres Pekan 13
 Kelompok       : Kelompok 6
 Proses bisnis  : Kinerja Sales vs Target
 Status         : Hijau
