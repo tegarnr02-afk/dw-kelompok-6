@@ -1,6 +1,6 @@
 # Laporan Progres Proyek — Pekan 14
 
-N# Laporan Progres Pekan 14
+# Laporan Progres Pekan 14
 Kelompok       : Kelompok 6
 Proses bisnis  : Kinerja Sales vs Target
 Status         : Hijau
