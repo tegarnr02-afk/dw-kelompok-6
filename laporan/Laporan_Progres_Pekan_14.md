@@ -14,7 +14,7 @@ Status         : Hijau
 | 1 | olap/schema.xml | [Tegar Nur Rachma] | Selesai | [schema.xml](https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/olap/schema.xml) |
 | 2 | Dimensi Waktu lewat DimensionUsage | [Tegar Nur Rachma] | Selesai | [schema.xml](https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/olap/schema.xml) |
 | 3 | Minimal satu calculated member | [Tegar Nur Rachma] | Selesai | [schema.xml](https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/olap/schema.xml) |
-| 4 | Minimal 5 query MDX | [Tegar Nur Rachma] | Selesai | [query.mdx] (https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/olap/query.mdx)
+| 4 | Minimal 5 query MDX | [Tegar Nur Rachma] | Selesai | [query.mdx](https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/olap/query.mdx)
 | 5 | Bukti MDX sama dengan SQL | [Tegar Nur Rachma] | Selesai | [bukti](https://github.com/tegarnr02-afk/dw-kelompok-6/tree/main/olap/bukti) |
 | 6 | Laporan pekan 14 | [Rika Nurul Ain] | Selesai | [Laporan_Progres_Pekan_14.md](https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/Laporan/Laporan_Progres_Pekan_14.md) |
 
@@ -36,20 +36,19 @@ Tidak ada kendala. Seluruh anggota tim berkoordinasi dengan baik sesuai peran ma
 
 ## 6. Keputusan yang Perlu Persetujuan Sponsor
 
-1. Rumus Metrik Utama di Cube (`olap/schema.xml`) (https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/olap/schema.xml): Memakai perhitungan `% Pencapaian` (`Realisasi Salesperson / Kuota`) dan `Perubahan vs Kuartal Sebelumnya` sebagai patokan angka kinerja di OLAP dan dashboard nanti.
-2. Acuan Pertanyaan Bisnis & Filter Dashboard: Mengunci 5 query (`P1`–`P5`) dan filter waktu (Tahun/Kuartal) sebagai dasar pembuatan API dan tampilan dashboard pekan depan supaya angkanya sama persis dengan hasil SQL dan MDX.
+1. Rumus Metrik Utama di Cube (olap/schema.xml): Memakai perhitungan `% Pencapaian` (`Realisasi Salesperson / Kuota`) dan `Perubahan vs Kuartal Sebelumnya` sebagai patokan angka kinerja di OLAP dan dashboard nanti.
+2. Acuan Pertanyaan Bisnis & Filter Dashboard: Mengunci 5 query (P1–P5) dan filter waktu (Tahun/Kuartal) sebagai dasar pembuatan API dan tampilan dashboard pekan depan supaya angkanya sama persis dengan hasil SQL dan MDX.
 
 ---
 
 ## 5. Rencana pekan depan
 | Target | Penanggung jawab |
 |--------|------------------|
-- Backend API : membuat query berparameter pakai akun khusus baca-saja (read-only) | M. Tegar Nur R. |
-- Dashboard (`dashboard/`): susun tampilan sesuai wireframe pekan 10 yang menjawab minimal 5 pertanyaan bisnis | Michael Krisna |
+- Backend API: membuat query berparameter pakai akun khusus baca-saja (read-only) | M. Tegar Nur R. |
+- Dashboard: susun tampilan sesuai wireframe pekan 10 yang menjawab minimal 5 pertanyaan bisnis | Michael Krisna |
 - Filter global: pasang minimal satu filter global yang bisa mengubah semua grafik sekaligus | M. Tegar Nur R. & Putri Andini R. |
 - Bukti angka cocok: dokumentasikan bukti pencocokan satu angka di dashboard terhadap hasil SQL pembanding dan MDX untuk setiap grafik | Rika Nurul Ain & Eka Wahyudinarti |
 - Catatan keputusan: semua keputusan teknis yang bikin angka berbeda ke dalam catatan kaki dan kamus data | Eka Wahyudinarti |
-- README & tag rilis: langkah menjalankan proyek dari nol di `README` dan buat `Tag v1.0` | Rika Nurul Ain |
 - Latihan demo: simulasi demo lengkap satu kali utuh sambil mencatat durasi waktunya | Rika Nurul Ain, Putri Andini R., Eka Wahyudinarti, M. Tegar Nur R., & Michael Krisna |
 
 ---
