@@ -1,0 +1,119 @@
+<?xml version="1.0"?>
+<Schema name="Kinerja Sales vs Target">
+
+  <!-- ============================================================
+       DIMENSI BERSAMA (tingkat Schema, dipakai lewat DimensionUsage)
+       ============================================================ -->
+
+  <!-- Waktu: Tahun > Kuartal > Bulan > Tanggal -->
+  <Dimension name="Waktu" type="TimeDimension">
+    <Hierarchy hasAll="true" allMemberName="Semua Waktu" primaryKey="tanggal_key">
+      <Table name="dim_tanggal"/>
+      <Level name="Tahun" column="tahun" type="Numeric" uniqueMembers="true" levelType="TimeYears"/>
+      <Level name="Kuartal" column="kuartal" type="Numeric" uniqueMembers="false" levelType="TimeQuarters"/>
+      <Level name="Bulan" column="bulan" nameColumn="nama_bulan" type="Numeric" uniqueMembers="false" levelType="TimeMonths"/>
+      <Level name="Tanggal" column="tanggal_key" nameColumn="tanggal" type="Numeric" uniqueMembers="true" levelType="TimeDays"/>
+    </Hierarchy>
+  </Dimension>
+
+  <!-- Salesperson: Jabatan > Salesperson (SCD tipe 2: level pada business_entity_id) -->
+  <Dimension name="Salesperson">
+    <Hierarchy hasAll="true" allMemberName="Semua Salesperson" primaryKey="salesperson_key">
+      <View alias="dim_salesperson">
+        <SQL dialect="generic">SELECT salesperson_key, job_title, salesperson_name, COALESCE(business_entity_id, -1) AS business_entity_id FROM dim_salesperson</SQL>
+      </View>
+      <Level name="Jabatan" column="job_title" type="String" uniqueMembers="true"/>
+      <Level name="Salesperson" column="business_entity_id" nameColumn="salesperson_name" type="Numeric" uniqueMembers="true"/>
+    </Hierarchy>
+  </Dimension>
+
+  <!-- Wilayah: Group > Negara > Territory -->
+  <Dimension name="Wilayah">
+    <Hierarchy hasAll="true" allMemberName="Semua Wilayah" primaryKey="territory_key">
+      <Table name="dim_territory"/>
+      <Level name="Group" column="territory_group" type="String" uniqueMembers="true"/>
+      <Level name="Negara" column="country_region_code" type="String" uniqueMembers="false"/>
+      <Level name="Territory" column="territory_name" type="String" uniqueMembers="true"/>
+    </Hierarchy>
+  </Dimension>
+
+  <!-- Produk: Kategori > Subkategori > Produk (hanya cube Penjualan) -->
+  <Dimension name="Produk">
+    <Hierarchy hasAll="true" allMemberName="Semua Produk" primaryKey="product_key">
+      <Table name="dim_produk"/>
+      <Level name="Kategori" column="category_name" type="String" uniqueMembers="true"/>
+      <Level name="Subkategori" column="subcategory_name" type="String" uniqueMembers="true"/>
+      <Level name="Produk" column="product_name" type="String" uniqueMembers="false"/>
+    </Hierarchy>
+  </Dimension>
+
+  <!-- ============================================================
+       CUBE DASAR 1: PENJUALAN (fact_sales)
+       ============================================================ -->
+  <Cube name="Penjualan" cache="true" enabled="true">
+    <Table name="fact_sales"/>
+
+    <DimensionUsage name="Waktu" source="Waktu" foreignKey="tanggal_key"/>
+    <DimensionUsage name="Salesperson" source="Salesperson" foreignKey="salesperson_key"/>
+    <DimensionUsage name="Wilayah" source="Wilayah" foreignKey="territory_key"/>
+    <DimensionUsage name="Produk" source="Produk" foreignKey="product_key"/>
+
+    <Measure name="Nilai Penjualan" column="sales_amount" aggregator="sum" formatString="#,##0.00"/>
+    <Measure name="Realisasi Salesperson" aggregator="sum" formatString="#,##0.00">
+      <MeasureExpression>
+        <SQL dialect="generic">CASE WHEN fact_sales.salesperson_key = -1 THEN 0 ELSE fact_sales.sales_amount END</SQL>
+      </MeasureExpression>
+    </Measure>
+    <Measure name="Jumlah Pesanan" column="sales_order_id" aggregator="distinct-count" formatString="#,##0"/>
+    <Measure name="Jumlah Unit" column="order_qty" aggregator="sum" formatString="#,##0"/>
+  </Cube>
+
+  <!-- ============================================================
+       CUBE DASAR 2: KUOTA PENJUALAN (fact_sales_quota)
+       ============================================================ -->
+  <Cube name="Kuota Penjualan" cache="true" enabled="true">
+    <Table name="fact_sales_quota"/>
+
+    <DimensionUsage name="Waktu" source="Waktu" foreignKey="tanggal_key"/>
+    <DimensionUsage name="Salesperson" source="Salesperson" foreignKey="salesperson_key"/>
+    <DimensionUsage name="Wilayah" source="Wilayah" foreignKey="territory_key"/>
+
+    <Measure name="Kuota" column="quota_amount" aggregator="sum" formatString="#,##0.00"/>
+  </Cube>
+
+  <!-- ============================================================
+       CUBE GABUNGAN: KINERJA SALES VS TARGET (virtual cube)
+       ============================================================ -->
+  <VirtualCube name="Kinerja Sales vs Target">
+    <CubeUsages>
+      <CubeUsage cubeName="Penjualan" ignoreUnrelatedDimensions="true"/>
+      <CubeUsage cubeName="Kuota Penjualan" ignoreUnrelatedDimensions="true"/>
+    </CubeUsages>
+    <VirtualCubeDimension name="Waktu"/>
+    <VirtualCubeDimension name="Salesperson"/>
+    <VirtualCubeDimension name="Wilayah"/>
+
+    <VirtualCubeMeasure cubeName="Penjualan" name="[Measures].[Nilai Penjualan]"/>
+    <VirtualCubeMeasure cubeName="Penjualan" name="[Measures].[Realisasi Salesperson]"/>
+    <VirtualCubeMeasure cubeName="Penjualan" name="[Measures].[Jumlah Pesanan]"/>
+    <VirtualCubeMeasure cubeName="Penjualan" name="[Measures].[Jumlah Unit]"/>
+    <VirtualCubeMeasure cubeName="Kuota Penjualan" name="[Measures].[Kuota]"/>
+
+    <!-- % Pencapaian: non-aditif, hanya bermakna di tingkat Kuartal atau Tahun -->
+    <CalculatedMember name="% Pencapaian" dimension="Measures" visible="true">
+      <Formula>IIF([Waktu].CurrentMember.Level.Ordinal &gt; 2, NULL, IIF(IsEmpty([Measures].[Kuota]) OR [Measures].[Kuota] = 0, NULL, [Measures].[Realisasi Salesperson] / [Measures].[Kuota]))</Formula>
+      <CalculatedMemberProperty name="FORMAT_STRING" value="0.00%"/>
+    </CalculatedMember>
+
+    <CalculatedMember name="Selisih" dimension="Measures" visible="true">
+      <Formula>[Measures].[Realisasi Salesperson] - [Measures].[Kuota]</Formula>
+      <CalculatedMemberProperty name="FORMAT_STRING" value="#,##0.00"/>
+    </CalculatedMember>
+
+    <CalculatedMember name="Rata-rata Nilai per Pesanan" dimension="Measures" visible="true">
+      <Formula>IIF([Measures].[Jumlah Pesanan] = 0, NULL, [Measures].[Nilai Penjualan] / [Measures].[Jumlah Pesanan])</Formula>
+      <CalculatedMemberProperty name="FORMAT_STRING" value="#,##0.00"/>
+    </CalculatedMember>
+  </VirtualCube>
+
+</Schema>

@@ -1,0 +1,86 @@
+-- ============================================================
+-- olap/query.mdx  |  Cube: Kinerja Sales vs Target  |  Kelompok 6 DWO
+-- Jalankan SATU query per jendela MDX Query di Schema Workbench
+-- (blok dipisah garis "=====" ; salin dari "SELECT"/"WITH" sampai akhir blok).
+-- ============================================================
+
+
+-- ============================================================
+-- P1. Berapa persen pencapaian kuota tiap salesperson pada setiap kuartal?
+-- ============================================================
+SELECT
+  {[Measures].[Kuota], [Measures].[Realisasi Salesperson], [Measures].[% Pencapaian]} ON COLUMNS,
+  Filter(
+    Crossjoin([Salesperson].[Salesperson].Members, [Waktu].[Kuartal].Members),
+    NOT IsEmpty([Measures].[Kuota])
+  ) ON ROWS
+FROM [Kinerja Sales vs Target]
+
+
+-- ============================================================
+-- P2. Salesperson mana yang konsisten tidak mencapai kuota?
+--     (kuartal berkuota dengan % Pencapaian di bawah 100%)
+-- ============================================================
+SELECT
+  {[Measures].[Kuota], [Measures].[Realisasi Salesperson], [Measures].[% Pencapaian]} ON COLUMNS,
+  Filter(
+    Crossjoin([Salesperson].[Salesperson].Members, [Waktu].[Kuartal].Members),
+    NOT IsEmpty([Measures].[Kuota]) AND [Measures].[% Pencapaian] < 1
+  ) ON ROWS
+FROM [Kinerja Sales vs Target]
+
+
+-- ============================================================
+-- P3. Wilayah mana yang total realisasinya paling jauh di bawah total kuota
+--     pada tiap kuartal? (diurutkan dari selisih paling negatif)
+-- ============================================================
+SELECT
+  {[Measures].[Kuota], [Measures].[Realisasi Salesperson], [Measures].[Selisih], [Measures].[% Pencapaian]} ON COLUMNS,
+  Order(
+    Filter(
+      Crossjoin([Wilayah].[Territory].Members, [Waktu].[Kuartal].Members),
+      NOT IsEmpty([Measures].[Kuota])
+    ),
+    [Measures].[Selisih], BASC
+  ) ON ROWS
+FROM [Kinerja Sales vs Target]
+
+
+-- ============================================================
+-- P4. Bagaimana tren % Pencapaian seluruh tim dari kuartal ke kuartal?
+-- ============================================================
+WITH
+  MEMBER [Measures].[Perubahan vs Kuartal Sebelumnya] AS
+    IIF(IsEmpty([Measures].[% Pencapaian]) OR IsEmpty(([Measures].[% Pencapaian], [Waktu].CurrentMember.PrevMember)),
+        NULL,
+        [Measures].[% Pencapaian] - ([Measures].[% Pencapaian], [Waktu].CurrentMember.PrevMember)),
+    FORMAT_STRING = "0.00%"
+SELECT
+  {[Measures].[Kuota], [Measures].[Realisasi Salesperson], [Measures].[% Pencapaian], [Measures].[Perubahan vs Kuartal Sebelumnya]} ON COLUMNS,
+  Filter([Waktu].[Kuartal].Members, NOT IsEmpty([Measures].[Kuota])) ON ROWS
+FROM [Kinerja Sales vs Target]
+
+
+-- ============================================================
+-- P5. Jumlah pesanan dan rata-rata nilai per pesanan pada kombinasi
+--     salesperson-kuartal yang mencapai kuota vs yang tidak.
+-- ============================================================
+WITH
+  SET [Tercapai] AS
+    Filter(Crossjoin([Salesperson].[Salesperson].Members, [Waktu].[Kuartal].Members),
+           NOT IsEmpty([Measures].[Kuota]) AND [Measures].[% Pencapaian] >= 1)
+  SET [Tidak Tercapai] AS
+    Filter(Crossjoin([Salesperson].[Salesperson].Members, [Waktu].[Kuartal].Members),
+           NOT IsEmpty([Measures].[Kuota]) AND [Measures].[% Pencapaian] < 1)
+  MEMBER [Measures].[Pesanan - Tercapai] AS Sum([Tercapai], [Measures].[Jumlah Pesanan]), FORMAT_STRING = "#,##0"
+  MEMBER [Measures].[Rata2 per Pesanan - Tercapai] AS
+    IIF(Sum([Tercapai], [Measures].[Jumlah Pesanan]) = 0, NULL,
+        Sum([Tercapai], [Measures].[Nilai Penjualan]) / Sum([Tercapai], [Measures].[Jumlah Pesanan])), FORMAT_STRING = "#,##0.00"
+  MEMBER [Measures].[Pesanan - Tidak Tercapai] AS Sum([Tidak Tercapai], [Measures].[Jumlah Pesanan]), FORMAT_STRING = "#,##0"
+  MEMBER [Measures].[Rata2 per Pesanan - Tidak Tercapai] AS
+    IIF(Sum([Tidak Tercapai], [Measures].[Jumlah Pesanan]) = 0, NULL,
+        Sum([Tidak Tercapai], [Measures].[Nilai Penjualan]) / Sum([Tidak Tercapai], [Measures].[Jumlah Pesanan])), FORMAT_STRING = "#,##0.00"
+SELECT
+  {[Measures].[Pesanan - Tercapai], [Measures].[Rata2 per Pesanan - Tercapai],
+   [Measures].[Pesanan - Tidak Tercapai], [Measures].[Rata2 per Pesanan - Tidak Tercapai]} ON COLUMNS
+FROM [Kinerja Sales vs Target]
