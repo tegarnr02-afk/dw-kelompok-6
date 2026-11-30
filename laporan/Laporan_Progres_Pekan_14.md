@@ -1,5 +1,3 @@
-# Laporan Progres Proyek — Pekan 14
-
 # Laporan Progres Pekan 14
 Kelompok       : Kelompok 6
 Proses bisnis  : Kinerja Sales vs Target
@@ -42,12 +40,12 @@ Tidak ada kendala. Seluruh anggota tim berkoordinasi dengan baik sesuai peran ma
 ## 5. Rencana pekan depan
 | Target | Penanggung jawab |
 |--------|------------------|
-- Backend API: membuat query berparameter pakai akun khusus baca-saja (read-only) | M. Tegar Nur R. |
-- Dashboard: susun tampilan sesuai wireframe pekan 10 yang menjawab minimal 5 pertanyaan bisnis | Michael Krisna |
-- Filter global: pasang minimal satu filter global yang bisa mengubah semua grafik sekaligus | M. Tegar Nur R. & Putri Andini R. |
-- Bukti angka cocok: dokumentasikan bukti pencocokan satu angka di dashboard terhadap hasil SQL pembanding dan MDX untuk setiap grafik | Rika Nurul Ain & Eka Wahyudinarti |
-- Catatan keputusan: semua keputusan teknis yang bikin angka berbeda ke dalam catatan kaki dan kamus data | Eka Wahyudinarti |
-- Latihan demo: simulasi demo lengkap satu kali utuh sambil mencatat durasi waktunya | Rika Nurul Ain, Putri Andini R., Eka Wahyudinarti, M. Tegar Nur R., & Michael Krisna |
+| Backend API: membuat query berparameter pakai akun khusus baca-saja (read-only) | M. Tegar Nur R. |
+| Dashboard: susun tampilan sesuai wireframe pekan 10 yang menjawab minimal 5 pertanyaan bisnis | Michael Krisna |
+| Filter global: pasang minimal satu filter global yang bisa mengubah semua grafik sekaligus | M. Tegar Nur R. & Putri Andini R. |
+| Bukti angka cocok: dokumentasikan bukti pencocokan satu angka di dashboard terhadap hasil SQL pembanding dan MDX untuk setiap grafik | Rika Nurul Ain & Eka Wahyudinarti |
+| Catatan keputusan: semua keputusan teknis yang bikin angka berbeda ke dalam catatan kaki dan kamus data | Eka Wahyudinarti |
+| Latihan demo: simulasi demo lengkap satu kali utuh sambil mencatat durasi waktunya | Rika Nurul Ain, Putri Andini R., Eka Wahyudinarti, M. Tegar Nur R., & Michael Krisna |
 
 ---
 
