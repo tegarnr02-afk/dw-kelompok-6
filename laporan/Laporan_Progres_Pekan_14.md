@@ -34,8 +34,6 @@ Tidak ada kendala. Seluruh anggota tim berkoordinasi dengan baik sesuai peran ma
 
 ## 4. Keputusan yang butuh persetujuan sponsor
 
-## 6. Keputusan yang Perlu Persetujuan Sponsor
-
 1. Rumus Metrik Utama di Cube (olap/schema.xml): Memakai perhitungan `% Pencapaian` (`Realisasi Salesperson / Kuota`) dan `Perubahan vs Kuartal Sebelumnya` sebagai patokan angka kinerja di OLAP dan dashboard nanti.
 2. Acuan Pertanyaan Bisnis & Filter Dashboard: Mengunci 5 query (P1–P5) dan filter waktu (Tahun/Kuartal) sebagai dasar pembuatan API dan tampilan dashboard pekan depan supaya angkanya sama persis dengan hasil SQL dan MDX.
 
