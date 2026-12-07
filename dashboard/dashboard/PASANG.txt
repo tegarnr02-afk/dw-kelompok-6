@@ -1,0 +1,20 @@
+CARA MEMASANG DASHBOARD (XAMPP, Windows)
+
+1. Ekstrak zip ini ke:  C:\xampp\htdocs\dw-kelompok-6-main\
+   Hasilnya: C:\xampp\htdocs\dw-kelompok-6-main\dashboard\  (timpa isi lama kalau ada)
+2. XAMPP Control Panel: Start Apache dan MySQL.
+3. Pastikan database dw_kelompok_6 sudah diimpor dan user dash_ro sudah dibuat:
+     CREATE USER 'dash_ro'@'localhost' IDENTIFIED BY 'DwoKel6_2026!';
+     GRANT SELECT ON dw_kelompok_6.* TO 'dash_ro'@'localhost';
+     FLUSH PRIVILEGES;
+   (Kalau password diganti, ubah juga di dashboard\api\config.php)
+4. Tes API:    http://localhost/dw-kelompok-6-main/dashboard/api/api.php?q=kpi
+   Harus muncul JSON dengan total_kuota 95714000.
+5. Buka:       http://localhost/dw-kelompok-6-main/dashboard/            (Dashboard)
+               http://localhost/dw-kelompok-6-main/dashboard/analysis.html (Analysis)
+
+Catatan:
+- Chart.js dimuat dari internet (cdnjs), laptop harus online.
+- Alamat OLAP view (Tomcat) diatur di dashboard\assets\config.js, bagian "olap".
+  Tautan Analysis memakai id query p1..p5 (view.jsp?query=p1 dst), samakan dengan queries.json di OLAP view.
+- Jangan commit api\config.php (sudah ada di .gitignore).
