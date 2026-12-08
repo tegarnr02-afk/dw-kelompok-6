@@ -1,0 +1,13 @@
+CARA MEMASANG DASHBOARD (XAMPP, Windows)
+
+Petunjuk lengkap dan terbaru ada di README.md pada folder utama proyek.
+
+Ringkas:
+1. Letakkan folder proyek di C:\xampp\htdocs\dw-kelompok-6-main\.
+2. Jalankan Apache dan MySQL/MariaDB dari XAMPP.
+3. Impor sql\dw_kelompok_6 (1).sql ke database dw_kelompok_6.
+4. Salin dashboard\api\config.example.php menjadi dashboard\api\config.php, lalu isi koneksi lokal.
+5. Beri akun API hak SELECT saja pada database dw_kelompok_6.
+6. Uji dashboard\api\api.php?q=kpi, kemudian buka Dashboard dan Analysis lewat localhost.
+
+Jangan bagikan atau commit dashboard\api\config.php. Untuk Tomcat/OLAP, baca bagian khusus pada README.md.

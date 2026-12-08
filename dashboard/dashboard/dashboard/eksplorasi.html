@@ -1,0 +1,244 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eksplorasi Penjualan</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-chart-sankey@0.12.1/dist/chartjs-chart-sankey.min.js"></script>
+<link rel="stylesheet" href="assets/app.css?v=5">
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:24px 0 8px}
+.bar h1{font-size:22px;margin:0;flex:1;min-width:240px}
+.bar label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.intro{margin:0 0 18px;color:var(--muted);max-width:82ch;font-size:15px}
+.sec{margin-top:16px;padding:20px 22px}
+.sec h3{font-size:16px}
+.sec .q{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.sec .ringkas{font-size:14px;margin:8px 0 12px;padding:10px 14px;background:var(--accent-soft);border:1px solid #D4E8DB;border-left:4px solid var(--accent);border-radius:10px;line-height:1.55}
+.sec .cat{font-size:12px;color:var(--muted);margin:8px 0 0}
+details.cek{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+details.cek summary{cursor:pointer;font-weight:700;color:var(--accent);padding:4px 0}
+details.cek p{max-width:82ch}
+details.cek pre{background:#F4F8F5;color:#21382B;border:1px solid #DCE8DF;border-radius:10px;padding:14px 16px;overflow:auto;max-height:360px;font-size:12.5px;line-height:1.55;margin:10px 0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
+details.cek .cocok{margin:6px 0 0}
+.gagal{background:var(--warn-soft);color:var(--warn);padding:10px 14px;border-radius:6px;font-size:13px}
+@media(max-width:700px){.sec{padding:16px}.sec .chartbox{max-width:100%}details.cek pre{max-height:280px;padding:11px;font-size:12px}}
+</style>
+</head>
+<body>
+<div id="appnav"></div>
+<main class="wrap">
+  <div class="bar">
+    <h1>Eksplorasi Penjualan</h1>
+    <label>Tahun <select id="fTahun"><option value="">Semua tahun</option></select></label>
+    <label>Kategori produk <select id="fKat"><option value="">Semua kategori</option></select></label>
+  </div>
+  <p class="intro">Halaman ini menyajikan empat sudut pandang tambahan tentang penjualan. Setiap grafik membantu menjawab pertanyaan berbeda; buka bagian <b>Cara memeriksa angka</b> bila ingin melihat perhitungan SQL. Cakupan penjualan mengikuti Dashboard, yaitu transaksi yang terhubung dengan nama sales.</p>
+  <div class="err" id="err" hidden></div>
+
+  <!-- P6 -->
+  <section class="card sec">
+    <span class="pq">P6</span><h3>Porsi penjualan dari sales dengan kontribusi terbesar</h3>
+    <p class="q">Apakah sebagian besar penjualan berasal dari sedikit sales? Batang menunjukkan nilai penjualan (urut terbesar); garis menunjukkan porsi kumulatif. Garis putus-putus menandai 80%.</p>
+    <div class="ringkas" id="rP6">-</div>
+    <div class="chartbox" style="height:380px"><canvas id="cP6"></canvas></div>
+    <p class="cat">Filter Tahun dan Kategori berlaku. Dua sumbu dipakai di sini karena batang (nilai) dan garis (persen) memang berbeda satuan; keduanya mulai dari nol.</p>
+    <details class="cek"><summary>Cara memeriksa angka</summary>
+      <p>Untuk menyamakan hasil dengan grafik, kosongkan kedua filter. Jalankan query berikut di phpMyAdmin. Query menjumlahkan penjualan seperlima sales teratas (dibulatkan ke atas), lalu membaginya dengan total penjualan.</p>
+<pre data-cek="p6">SELECT SUM(x.realisasi) / (SELECT SUM(sales_amount) FROM fact_sales WHERE salesperson_key &lt;&gt; -1) AS porsi_top20
+FROM (SELECT SUM(f.sales_amount) AS realisasi
+        FROM fact_sales f
+        JOIN dim_salesperson sp ON sp.salesperson_key = f.salesperson_key
+       WHERE f.salesperson_key &lt;&gt; -1
+       GROUP BY sp.business_entity_id
+       ORDER BY realisasi DESC
+       LIMIT 4) x;   -- 17 salesperson x 20% = 3,4, dibulatkan ke atas menjadi 4</pre>
+      <p class="cocok" id="cP6txt"></p></details>
+  </section>
+
+  <!-- P7 -->
+  <section class="card sec">
+    <span class="pq">P7</span><h3>Perubahan penjualan menurut wilayah</h3>
+    <p class="q">Wilayah mana yang paling banyak menyumbang kenaikan atau penurunan dibanding rentang waktu yang sama pada tahun sebelumnya? Hijau menandakan kenaikan, merah menandakan penurunan.</p>
+    <div class="ringkas" id="rP7">-</div>
+    <div class="chartbox" style="height:380px"><canvas id="cP7"></canvas></div>
+    <p class="cat" id="cP7cat">Filter Tahun tidak berlaku: periodenya tetap, yaitu awal tahun terakhir sampai tanggal data terakhir, dibanding rentang yang sama setahun sebelumnya (agar tidak membandingkan tahun penuh dengan tahun belum penuh). Filter Kategori berlaku.</p>
+    <details class="cek"><summary>Cara memeriksa angka</summary>
+      <p>Kosongkan filter kategori agar hasilnya sama dengan grafik. Kolom <code>delta</code> pada hasil query menunjukkan perubahan untuk setiap wilayah.</p>
+<pre data-cek="p7">SELECT t.territory_name AS wilayah,
+       SUM(CASE WHEN d.tanggal BETWEEN '2013-01-01' AND '2013-06-30' THEN f.sales_amount ELSE 0 END) AS lalu,
+       SUM(CASE WHEN d.tanggal BETWEEN '2014-01-01' AND '2014-06-30' THEN f.sales_amount ELSE 0 END) AS kini,
+       SUM(CASE WHEN d.tanggal BETWEEN '2014-01-01' AND '2014-06-30' THEN f.sales_amount ELSE 0 END)
+     - SUM(CASE WHEN d.tanggal BETWEEN '2013-01-01' AND '2013-06-30' THEN f.sales_amount ELSE 0 END) AS delta
+FROM fact_sales f
+JOIN dim_tanggal d   ON d.tanggal_key = f.tanggal_key
+JOIN dim_territory t ON t.territory_key = f.territory_key
+WHERE f.salesperson_key &lt;&gt; -1
+  AND d.tanggal BETWEEN '2013-01-01' AND '2014-06-30'
+GROUP BY t.territory_name
+ORDER BY delta DESC;</pre>
+      <p class="cocok" id="cP7txt"></p></details>
+  </section>
+
+  <!-- P8 -->
+  <section class="card sec">
+    <span class="pq">P8</span><h3>Konsistensi pencapaian kuota setiap sales</h3>
+    <p class="q">Bagaimana pencapaian tiap sales tersebar di sepanjang kuartal? Setiap batang mewakili seluruh kuartal yang memiliki kuota dan terbagi menurut tingkat pencapaian. Di bawah nama ditampilkan median dan P90 (batas kelompok 10% kuartal dengan pencapaian tertinggi).</p>
+    <div class="ringkas" id="rP8">-</div>
+    <div class="chartbox" id="bP8" style="height:620px"><canvas id="cP8"></canvas></div>
+    <p class="cat" id="cP8cat">Filter tahun berlaku. Filter kategori tidak mengubah grafik ini karena kuota dicatat per sales dan wilayah, bukan per kategori produk.</p>
+    <details class="cek"><summary>Cara memeriksa angka</summary>
+      <p>Kosongkan filter tahun untuk membandingkan dengan hasil query. Nilai <code>median</code> dan <code>p90</code> pada hasil akan cocok dengan angka di bawah nama tiap sales. Kuartal 2011 Q2 tidak disertakan karena data penjualannya belum mencakup satu kuartal penuh.</p>
+<pre data-cek="p8">WITH kq AS (
+  SELECT sp.business_entity_id AS be, d.tahun, d.kuartal, SUM(q.quota_amount) AS kuota
+    FROM fact_sales_quota q
+    JOIN dim_tanggal d      ON d.tanggal_key = q.tanggal_key
+    JOIN dim_salesperson sp ON sp.salesperson_key = q.salesperson_key
+   WHERE q.salesperson_key &lt;&gt; -1
+   GROUP BY sp.business_entity_id, d.tahun, d.kuartal),
+kr AS (
+  SELECT sp.business_entity_id AS be, d.tahun, d.kuartal, SUM(f.sales_amount) AS realisasi
+    FROM fact_sales f
+    JOIN dim_tanggal d      ON d.tanggal_key = f.tanggal_key
+    JOIN dim_salesperson sp ON sp.salesperson_key = f.salesperson_key
+   WHERE f.salesperson_key &lt;&gt; -1
+   GROUP BY sp.business_entity_id, d.tahun, d.kuartal),
+pc AS (
+  SELECT kq.be, COALESCE(kr.realisasi, 0) / kq.kuota AS pencapaian
+    FROM kq LEFT JOIN kr ON kr.be = kq.be AND kr.tahun = kq.tahun AND kr.kuartal = kq.kuartal
+   WHERE kq.kuota &gt; 0 AND NOT (kq.tahun = 2011 AND kq.kuartal = 2))
+SELECT DISTINCT be,
+       COUNT(*) OVER (PARTITION BY be) AS n_kuartal,
+       ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY pencapaian) OVER (PARTITION BY be) * 100) AS median,
+       ROUND(PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY pencapaian) OVER (PARTITION BY be) * 100) AS p90
+  FROM pc
+ ORDER BY median DESC;</pre>
+      <p class="cocok" id="cP8txt"></p></details>
+  </section>
+
+  <!-- P9 -->
+  <section class="card sec">
+    <span class="pq">P9</span><h3>Aliran penjualan dari wilayah ke kategori produk</h3>
+    <p class="q">Lihat bagaimana nilai penjualan mengalir dari grup wilayah, ke wilayah, lalu ke kategori produk. Semakin lebar aliran, semakin besar nilainya. Arahkan kursor untuk melihat angka.</p>
+    <div class="ringkas" id="rP9">-</div>
+    <div class="chartbox" style="height:480px"><canvas id="cP9"></canvas></div>
+    <p class="cat">Filter tahun dan kategori berlaku. Setiap wilayah hanya termasuk dalam satu grup, sehingga aliran dapat diikuti dari grup sampai kategori. Diagram ini tidak menunjukkan sales yang melakukan penjualan; lihat grafik P1 di Dashboard untuk itu.</p>
+    <details class="cek"><summary>Cara memeriksa angka</summary>
+      <p>Kosongkan kedua filter agar cakupannya sama. Jumlah nilai pada semua baris hasil query harus sama dengan Total Penjualan di Dashboard.</p>
+<pre data-cek="p9">SELECT t.territory_group AS grup, t.territory_name AS wilayah, p.category_name AS kategori,
+       SUM(f.sales_amount) AS nilai
+FROM fact_sales f
+JOIN dim_territory t ON t.territory_key = f.territory_key
+JOIN dim_produk p    ON p.product_key = f.product_key
+WHERE f.salesperson_key &lt;&gt; -1
+GROUP BY t.territory_group, t.territory_name, p.category_name
+ORDER BY grup, wilayah, kategori;</pre>
+      <p class="cocok" id="cP9txt"></p></details>
+  </section>
+
+  <footer class="foot">Sumber data: gudang data <code>dw_kelompok_6</code>. Ringkasan utama tersedia di <a href="index.html">Dashboard</a>, sedangkan pembahasan temuan ada di <a href="analysis.html">Analysis</a>.</footer>
+</main>
+
+<script src="assets/config.js?v=4"></script>
+<script src="assets/app.js?v=7"></script>
+<script>
+renderNav('eksplorasi');
+const filt = () => ({ tahun: fTahun.value, kategori: fKat.value });
+const tp = (a) => { const d = new Date(a + 'T00:00:00'); return d.getDate() + ' ' + BULAN[d.getMonth()]; };
+  const rentangTeks = (a, b) => tp(a) + ' - ' + tp(b) + ' ' + b.slice(0, 4);
+const signRp = v => (v > 0 ? '+' : '') + fmt.rp(v);
+const gagal = (id, pesan) => { const c = document.getElementById(id).parentElement; c.innerHTML = '<div class="gagal">' + esc(pesan) + '</div>'; };
+
+// ---------- P6: Pareto ----------
+function pareto(o) {
+  const R = o.rows;
+  document.getElementById('rP6').innerHTML = R.length
+    ? '<b>' + o.top_n + ' dari ' + o.n + ' sales dengan penjualan tertinggi</b> (20%) menyumbang <b>' + fmt.pct(o.top_share) + '</b> dari total penjualan ' + fmt.rp(o.total) + '.'
+    : 'Tidak ada penjualan pada filter ini.';
+  gambar('cP6', 'bar', { labels: R.map(r => r.nama), datasets: [
+    { type: 'bar', label: 'Penjualan', data: R.map(r => r.realisasi), backgroundColor: WARNA[0], yAxisID: 'y', order: 2 },
+    { type: 'line', label: '% kumulatif', data: R.map(r => r.kumulatif * 100), borderColor: WARNA_GARIS, backgroundColor: WARNA_GARIS, tension: 0, pointRadius: 3, yAxisID: 'y1', order: 1 }] },
+    { scales: { y: { beginAtZero: true, title: { display: true, text: 'Penjualan ($)' } },
+                y1: { position: 'right', min: 0, max: 100, grid: { drawOnChartArea: false }, title: { display: true, text: '% kumulatif' } },
+                x: { ticks: { autoSkip: false, maxRotation: 60 } } },
+      plugins: { acuan: { nilai: 80, sumbu: 'y1' }, tooltip: { callbacks: { label: c => c.dataset.yAxisID === 'y' ? 'Penjualan ' + fmt.rp(c.raw) + ' (' + fmt.pct(R[c.dataIndex].porsi) + ' dari total)' : 'Porsi kumulatif ' + fmt.pct(c.raw / 100) } } } });
+  document.getElementById('cP6txt').innerHTML = R.length ? 'Bagian penjualan yang berasal dari kelompok teratas: <b>' + fmt.pct(o.top_share) + '</b> (' + o.top_n + ' dari ' + o.n + ' sales).' : '';
+}
+
+// ---------- P7: Waterfall ----------
+function waterfall(o) {
+  const p = o.periode, R = o.rows, lalu = rentangTeks(p.lalu_awal, p.lalu_akhir), kini = rentangTeks(p.kini_awal, p.kini_akhir);
+  const lab = ['Penjualan ' + lalu, ...R.map(r => r.nama), 'Penjualan ' + kini];
+  let run = o.lalu; const data = [[0, o.lalu]], warna = ['#6B7A8F'];
+  R.forEach(r => { const a = run, b = run + r.delta; data.push([Math.min(a, b), Math.max(a, b)]); warna.push(r.delta >= 0 ? WARNA[2] : WARNA[4]); run = b; });
+  data.push([0, o.kini]); warna.push('#6B7A8F');
+  const d = o.kini - o.lalu, naik = R.filter(r => r.delta > 0), turun = R.filter(r => r.delta < 0);
+  document.getElementById('rP7').innerHTML = 'Penjualan pada <b>' + kini + '</b> sebesar ' + fmt.rp(o.kini) + ', dibanding ' + fmt.rp(o.lalu) + ' pada ' + lalu + ': perubahan <b>' + signRp(d) + '</b> (' + fmt.pct(o.lalu ? d / o.lalu : null) + '). '
+    + (naik.length ? 'Naik di ' + naik.length + ' wilayah' : 'Tidak ada wilayah yang naik') + ', turun di ' + turun.length + (turun.length ? ' (terbesar: <b>' + esc(turun[turun.length - 1].nama) + '</b> ' + signRp(turun[turun.length - 1].delta) + ')' : '') + '.';
+  gambar('cP7', 'bar', { labels: lab, datasets: [{ label: 'Perubahan', data, backgroundColor: warna }] },
+    { scales: { y: { beginAtZero: true, title: { display: true, text: 'Penjualan ($)' } }, x: { ticks: { autoSkip: false, maxRotation: 60 } } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => { const i = c.dataIndex; if (i === 0) return fmt.rp(o.lalu); if (i === lab.length - 1) return fmt.rp(o.kini);
+        const r = R[i - 1]; return [r.nama + ': ' + signRp(r.delta), 'Sebelumnya ' + fmt.rp(r.lalu) + ' -> sekarang ' + fmt.rp(r.kini)]; } } } } });
+  document.getElementById('cP7txt').innerHTML = 'Angka grafik saat ini: total ' + lalu + ' = <b>' + fmt.rp(o.lalu) + '</b>, total ' + kini + ' = <b>' + fmt.rp(o.kini) + '</b> (jumlah kolom <code>lalu</code> dan <code>kini</code>).';
+}
+
+// ---------- P8: Sebaran % Pencapaian ----------
+const KELAS = [['Di bawah 50%', '#A84D45'], ['50% sampai < 80%', '#D28A3D'], ['80% sampai < 100%', '#A8A34E'], ['100% atau lebih', '#176B4A']];
+function sebaran(o) {
+  const R = o.rows;
+  document.getElementById('bP8').style.height = (R.length * 30 + 110) + 'px';
+  const kurang = R.filter(r => r.n < 6).map(r => r.nama);
+  document.getElementById('rP8').innerHTML = R.length
+    ? 'Dari ' + R.length + ' sales, <b>' + R.filter(r => r.median >= 1).length + '</b> memiliki median pencapaian 100% atau lebih. Kuartal yang tidak disertakan karena datanya belum penuh: ' + (o.dikeluarkan.length ? '<b>' + o.dikeluarkan.join(', ') + '</b>' : 'tidak ada') + '.'
+      + (kurang.length ? ' Perlu kehati-hatian untuk ' + kurang.length + ' sales yang memiliki kurang dari 6 kuartal data.' : '')
+    : 'Tidak ada kuartal dengan kuota pada filter ini.';
+  gambar('cP8', 'bar', { labels: R.map(r => [r.nama, 'Median ' + fmt.pct(r.median) + ' | P90 ' + fmt.pct(r.p90) + ' | ' + r.n + ' kuartal']),
+    datasets: KELAS.map(([t, w], i) => ({ label: t, data: R.map(r => r.porsi[i] * 100), backgroundColor: w })) },
+    { indexAxis: 'y', scales: { x: { stacked: true, min: 0, max: 100, title: { display: true, text: '% kuartal berkuota' } }, y: { stacked: true, ticks: { autoSkip: false } } },
+      plugins: { tooltip: { callbacks: { label: c => c.dataset.label + ': ' + R[c.dataIndex].kelas[c.datasetIndex] + ' dari ' + R[c.dataIndex].n + ' kuartal (' + fmt.pct(R[c.dataIndex].porsi[c.datasetIndex]) + ')' } } } });
+  document.getElementById('cP8txt').innerHTML = R.length ? 'Contoh: <b>' + esc(R[0].nama) + '</b> memiliki median ' + fmt.pct(R[0].median) + ' dan P90 ' + fmt.pct(R[0].p90) + ' dari ' + R[0].n + ' kuartal. P90 dapat tampak tinggi saat kuota pada suatu kuartal sangat kecil; grafik karena itu menampilkan proporsi kuartal pada tiap rentang pencapaian.' : '';
+}
+
+// ---------- P9: Sankey ----------
+// Palet kategori/wilayah dibedakan lembut; tetap berakar pada hijau tema,
+// dengan aksen jingga, biru-teal, dan emas agar aliran mudah diikuti.
+const WARNA_NODE = {
+  'North America': '#176B4A', 'Europe': '#2F8A68', 'Pacific': '#78AFA0',
+  'Bikes': '#D97732', 'Components': '#5B8F9A', 'Clothing': '#B58A3C', 'Accessories': '#829B8A'
+};
+function arus(o) {
+  const el = document.getElementById('cP9');
+  if (!Chart.registry.controllers.get('sankey')) { gagal('cP9', 'Plugin Sankey gagal dimuat dari jsDelivr. Cek koneksi internet lalu muat ulang laman.'); return; }
+  const L = o.links;
+  const grupDari = {}; L.filter(l => l.tingkat === 1).forEach(l => grupDari[l.ke] = l.dari);   // wilayah -> grup
+  const warna = n => WARNA_NODE[n] || WARNA_NODE[grupDari[n]] || '#6B7A8F';
+  const top = L.filter(l => l.tingkat === 2).sort((a, b) => b.nilai - a.nilai)[0];
+  document.getElementById('rP9').innerHTML = L.length
+    ? 'Total penjualan pada filter ini <b>' + fmt.rp(o.total) + '</b>. Aliran terbesar dari wilayah ke kategori adalah <b>' + esc(top.dari) + ' -> ' + esc(top.ke) + '</b> (' + fmt.rp(top.nilai) + ').'
+    : 'Tidak ada penjualan pada filter ini.';
+  gambar('cP9', 'sankey', { datasets: [{ label: 'Penjualan', data: L.map(l => ({ from: l.dari, to: l.ke, flow: l.nilai })),
+    colorFrom: c => warna(c.dataset.data[c.dataIndex].from), colorTo: c => warna(c.dataset.data[c.dataIndex].to), colorMode: 'gradient', borderWidth: 0, size: 'max' }] },
+    { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => { const x = c.raw; return x.from + ' -> ' + x.to + ': ' + fmt.rp(x.flow); } } } } });
+  document.getElementById('cP9txt').innerHTML = 'Total semua kategori pada grafik: <b>' + fmt.rp(o.total) + '</b>. Jika filter dikosongkan, nilai ini sama dengan Total Penjualan di Dashboard.';
+}
+
+async function muat() {
+  try {
+    const f = filt();
+    const [a, b, c, d] = await Promise.all([api('pareto', f), api('waterfall', f), api('sebaran', f), api('arus', f)]);
+    pareto(a); waterfall(b); sebaran(c); arus(d);
+    err.hidden = true;
+  } catch (e) { tampilkanError(err, e); }
+}
+async function awal() {
+  const o = await api('filters');
+  o.tahun.forEach(t => fTahun.add(new Option(t, t)));
+  o.kategori.forEach(k => fKat.add(new Option(k.nama, k.id)));
+  [fTahun, fKat].forEach(s => s.onchange = muat);
+  muat();
+}
+awal().catch(e => tampilkanError(err, e));
+</script>
+</body>
+</html>

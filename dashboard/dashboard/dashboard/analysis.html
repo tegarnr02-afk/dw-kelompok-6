@@ -1,0 +1,367 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analisis Kinerja Penjualan</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="assets/app.css?v=5">
+<style>
+/* ---------- khusus laman analysis ---------- */
+.hero{padding:34px 0 22px;border-bottom:1px solid #D5E7DC;background:linear-gradient(125deg,#E8F4EC 0%,#F7FAF8 58%,#fff 100%)}
+.card:has(#cKons) .chartbox{height:440px}
+.eyebrow{display:inline-block;font-size:13px;font-weight:650;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px}
+.hero h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:12px 0 8px;max-width:22ch}
+.hero .lede{font-size:17px;color:var(--muted);max-width:68ch;margin:0}
+.toc{position:sticky;top:52px;z-index:20;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:6px;padding-bottom:6px}
+.toc a{white-space:nowrap;text-decoration:none;color:var(--muted);font-weight:600;font-size:14px;padding:6px 10px;border-radius:999px}
+.toc a:hover{background:var(--accent-soft);color:var(--accent)}
+section{padding-top:30px;scroll-margin-top:110px}
+section h2{font-size:24px;margin:0 0 4px}
+section .sub{color:var(--muted);margin:0 0 10px;max-width:75ch}
+.schema{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--muted);margin:0 0 14px}
+.schema .tag{font-weight:700;color:var(--ink);background:var(--panel2);border:1px solid var(--line);padding:1px 8px;border-radius:5px}
+.schema a.olap{margin-left:auto;font-weight:650;text-decoration:none;border:1px solid var(--accent);color:var(--accent);padding:4px 10px;border-radius:6px;white-space:nowrap}
+.schema a.olap:hover{background:var(--accent-soft)}
+.tile .lbl{font-size:13px;color:var(--muted)}
+.tile .val{font-size:28px;font-weight:750;margin:2px 0;font-variant-numeric:tabular-nums}
+.tile .ket{font-size:13px;color:var(--muted);padding-top:7px;border-top:1px solid var(--line)}
+.temuan h3{margin-bottom:8px}.temuan p{line-height:1.65}.temuan p:last-child{margin-bottom:0}.keyfind ol{line-height:1.6}
+.temuan p,.temuan li{max-width:72ch}
+.temuan ol,.temuan ul{padding-left:20px;margin:0}
+.temuan li{margin-bottom:8px}
+.keyfind{margin-top:14px;border-left:4px solid var(--accent);background:linear-gradient(110deg,#fff,#F7FAF8)}
+/* angka yang diisi dari API: garis bawah titik, judul menunjukkan asal angka */
+b[data-v]{font-variant-numeric:tabular-nums;border-bottom:1px dotted var(--muted);cursor:help}
+b[data-v].basi{background:#F8E1D8;color:var(--down);border-bottom:2px solid var(--down)}
+.banner{display:none;background:#F8E1D8;color:var(--down);border:1px solid #E7B9A8;border-radius:8px;padding:12px 16px;margin-top:16px;font-weight:600}
+.banner.on{display:block}
+.find{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.find:last-child{border-bottom:0}
+.find .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:var(--warn)}
+.find.info .ic{background:var(--accent)}
+.find b.t{display:block}
+.recs ol{padding-left:22px;margin:0}.recs li{margin-bottom:12px;max-width:80ch}.recs li b.t{display:block}
+th.sort{cursor:pointer;user-select:none}th.sort::after{content:"\2195";color:var(--muted);font-weight:400}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.filters input{min-width:280px;flex:1;max-width:360px}
+.pager{display:flex;align-items:center;gap:10px;margin-top:10px}
+.pager button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 12px;color:var(--accent);font-weight:650;cursor:pointer}
+.pager button:disabled{opacity:.4;cursor:default}
+.find{margin:2px 0;padding:14px 12px;border-bottom:0;border-radius:12px;align-items:start}
+.find:nth-child(odd){background:#F6F9F7}
+.find .ic{background:#A66E1E}
+.find.info .ic{background:var(--accent)}
+.recs li{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#FBFCFB}
+.recs li::marker{color:var(--accent);font-weight:750}
+.filters select,.filters input{box-shadow:0 2px 8px rgba(22,61,42,.035)}
+.tscroll{border-radius:12px!important;box-shadow:0 4px 14px rgba(22,61,42,.04)}
+table tbody tr:nth-child(even){background:#FAFCFA}
+table tbody tr:hover{background:#EEF6F0}
+table th{white-space:nowrap;color:#405349}
+table td{vertical-align:middle}
+@media (max-width:620px){.toc{top:0}section{scroll-margin-top:60px}}
+</style>
+</head>
+<body>
+<div id="appnav"></div>
+
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">Wawasan · ringkasan kinerja penjualan</span>
+  <h1>Bagaimana kinerja penjualan terhadap kuota?</h1>
+  <p class="lede">Data mencakup <b data-v="ringkasan.jumlah_pesanan" data-f="bil"></b> pesanan, dari <b data-v="ringkasan.awal" data-f="tgl"></b> sampai <b data-v="ringkasan.akhir" data-f="tgl"></b>. Angka diperbarui saat halaman dibuka.</p>
+  <div class="banner" id="banner"></div>
+  <div class="err" id="err" hidden></div>
+</div></header>
+
+<nav class="toc" aria-label="Isi laman"><div class="wrap">
+  <a href="#ringkasan">Ringkasan</a><a href="#waktu">Tren per kuartal</a><a href="#salesperson">Kinerja sales</a><a href="#konsisten">Konsistensi</a><a href="#wilayah">Wilayah</a>
+  <a href="#pesanan-status">Pesanan dan status</a><a href="#data">Catatan data</a><a href="#rekomendasi">Rekomendasi</a><a href="#jelajah">Penjelajah pesanan</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="ringkasan">
+  <h2>Ringkasan</h2>
+  <p class="sub">Ringkasan kuota dan realisasi penjualan yang dapat dipasangkan dengan data salesperson selama periode tersedia.</p>
+  <div class="grid g4">
+    <div class="card tile"><div class="lbl">Total Kuota</div><div class="val"><b data-v="ringkasan.total_kuota" data-f="jt"></b></div><div class="ket">Jumlah target seluruh sales</div></div>
+    <div class="card tile"><div class="lbl">Realisasi Penjualan Sales</div><div class="val"><b data-v="ringkasan.total_realisasi" data-f="jt"></b></div><div class="ket">Tidak termasuk pesanan yang belum terhubung ke salesperson</div></div>
+    <div class="card tile"><div class="lbl">Pencapaian Kuota</div><div class="val"><b data-v="ringkasan.pct_pencapaian" data-f="pct"></b></div><div class="ket">Total penjualan dibanding total kuota</div></div>
+    <div class="card tile"><div class="lbl">Selisih</div><div class="val"><b data-v="ringkasan.selisih" data-f="jt"></b></div><div class="ket">Penjualan dikurangi kuota</div></div>
+  </div>
+  <div class="card temuan keyfind">
+    <h3>Ringkasan temuan</h3>
+    <ol>
+      <li>Realisasi penjualan yang terhubung ke salesperson mencapai <b data-v="ringkasan.pct_pencapaian" data-f="pct" data-expect="<1"></b> dari total kuota; selisihnya <b data-v="ringkasan.selisih" data-f="jt" data-expect="turun"></b>.</li>
+      <li>Pencapaian paling tinggi terjadi di <b data-v="d.q_tinggi.label" data-f="teks"></b> (<b data-v="d.q_tinggi.pct_pencapaian" data-f="pct"></b>)
+        dan paling rendah di <b data-v="d.q_rendah.label" data-f="teks"></b> (<b data-v="d.q_rendah.pct_pencapaian" data-f="pct"></b>).</li>
+      <li><b data-v="d.kons_n" data-f="bil"></b> dari <b data-v="d.sp_n" data-f="bil"></b> salesperson mencapai kuota pada kurang dari separuh kuartal berkuota. Nilai terendah sama-sama dicapai oleh <b data-v="d.kons_min_ringkas" data-f="teks"></b>.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="waktu">
+  <h2>Tren per kuartal</h2>
+  <p class="sub">Lihat perubahan penjualan dan pencapaian kuota dari satu kuartal ke kuartal berikutnya.</p>
+  <p class="schema">Dasar data: <span class="tag">Periode</span> Tahun &rsaquo; Kuartal <span class="tag">Angka</span> Kuota dan penjualan sales <span class="tag">Rasio</span> Pencapaian kuota
+    <a class="olap" data-olap="p4">Telusuri di OLAP view</a></p>
+  <div class="grid g2">
+    <div class="card"><span class="pq">P4</span><h3>Penjualan, kuota, dan pencapaian per kuartal</h3><div class="chartbox"><canvas id="cWaktu"></canvas></div></div>
+    <div class="card temuan"><h3>Ringkasan temuan</h3>
+      <p>Pencapaian tercatat <b data-v="d.q_awal.pct_pencapaian" data-f="pct"></b> pada <b data-v="d.q_awal.label" data-f="teks"></b> dan <b data-v="d.q_akhir.pct_pencapaian" data-f="pct"></b> pada <b data-v="d.q_akhir.label" data-f="teks"></b>. Nilai tertinggi adalah <b data-v="d.q_tinggi.pct_pencapaian" data-f="pct"></b> pada <b data-v="d.q_tinggi.label" data-f="teks"></b>.</p>
+      <p>Jumlah salesperson yang memiliki kuota berubah dari <b data-v="d.q_awal.n_sp" data-f="bil"></b> menjadi <b data-v="d.q_akhir.n_sp" data-f="bil"></b>. Perubahan jumlah ini perlu diperhatikan saat membandingkan tren.</p>
+      <p>Rentang data dimulai pada 31 Mei 2011, sehingga 2011 Q2 hanya mencakup sebagian kuartal. Bandingkan kuartal tersebut dengan hati-hati.</p>
+      <p><b>Kuartal tanpa kuota tidak dihitung sebagai 0%.</b> Ada <b data-v="kualitas.n_kuartal_tanpa_kuota" data-f="bil"></b> kuartal yang punya penjualan tetapi belum punya kuota, sehingga persentase pencapaiannya belum dapat dihitung.</p>
+    </div>
+  </div>
+</section>
+
+<section id="salesperson">
+  <h2>Kinerja sales</h2>
+  <p class="sub">Bandingkan total realisasi dan kuota setiap salesperson selama periode data.</p>
+  <p class="schema">Dasar data: <span class="tag">Sales</span> Jabatan &rsaquo; Nama <span class="tag">Angka</span> Kuota dan penjualan
+    <a class="olap" data-olap="p1">Telusuri di OLAP view</a></p>
+  <div class="grid g2">
+    <div class="card"><span class="pq">P1</span><h3>Pencapaian kuota per sales</h3><div class="chartbox"><canvas id="cSales"></canvas></div></div>
+    <div class="card temuan"><h3>Ringkasan temuan</h3>
+      <p>Dari <b data-v="d.sp_n" data-f="bil"></b> salesperson yang memiliki kuota, <b data-v="ringkasan.sp_tercapai" data-f="bil"></b> mencapai total kuotanya. Pencapaian tertinggi: <b data-v="d.sp_top.nama" data-f="teks"></b> (<b data-v="d.sp_top.pct_pencapaian" data-f="pct"></b>). Terendah: <b data-v="d.sp_bawah.nama" data-f="teks"></b>
+        (<b data-v="d.sp_bawah.pct_pencapaian" data-f="pct"></b>).</p>
+      <p>Pesanan yang belum terhubung ke salesperson tetap tercatat dalam data, tetapi tidak digunakan untuk menghitung pencapaian individu karena tidak memiliki kuota yang dapat dipasangkan.</p>
+    </div>
+  </div>
+  <div class="tscroll" style="margin-top:14px"><table id="tSales"></table></div>
+</section>
+
+<section id="konsisten">
+  <h2>Konsistensi pencapaian</h2>
+  <p class="sub">Grafik menunjukkan persentase kuartal berkuota saat salesperson mencapai kuota. Batas 50% adalah patokan analisis sementara, bukan target penjualan resmi.</p>
+  <p class="schema">Dasar data: <span class="tag">Sales</span> <span class="tag">Periode</span> Kuartal <span class="tag">Rasio</span> Pencapaian kuota
+    <a class="olap" data-olap="p2">Telusuri di OLAP view</a></p>
+  <div class="grid g2">
+    <div class="card"><span class="pq">P2</span><h3>Bagian kuartal saat sales mencapai kuota</h3><div class="chartbox"><canvas id="cKons"></canvas></div></div>
+    <div class="card temuan"><h3>Ringkasan temuan</h3>
+      <p><b data-v="d.kons_n" data-f="bil"></b> dari <b data-v="d.sp_n" data-f="bil"></b> salesperson mencapai kuota pada kurang dari separuh kuartal berkuota.</p>
+      <p>Nilai terendah sama-sama dicapai oleh <b data-v="d.kons_min_ringkas" data-f="teks"></b>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="wilayah">
+  <h2>Wilayah</h2>
+  <p class="sub">Pilih satu kuartal untuk membandingkan selisih realisasi dan kuota antarwilayah pada periode yang sama. Karena sebagian kuota belum memiliki wilayah yang cocok, baca hasil ini sebagai gambaran awal.</p>
+  <p class="schema">Dasar data: <span class="tag">Wilayah</span> Grup &rsaquo; Negara &rsaquo; Area penjualan <span class="tag">Angka</span> Selisih dan pencapaian kuota
+    <a class="olap" data-olap="p3">Telusuri di OLAP view</a></p>
+  <div class="filters p3-filter"><label for="fP3Periode">Periode kuartal</label><select id="fP3Periode" aria-label="Pilih periode untuk perbandingan wilayah"><option value="">Semua periode</option></select><span class="small muted" id="p3Cakupan">Memuat cakupan periode…</span></div>
+  <div class="grid g2">
+    <div class="card"><span class="pq">P3</span><h3>Selisih terhadap kuota per wilayah</h3><div class="chartbox"><canvas id="cWil"></canvas></div></div>
+    <div class="card temuan"><h3>Ringkasan temuan</h3>
+      <p>Wilayah yang paling jauh di bawah kuota adalah <b data-v="d.wil_buruk.nama" data-f="teks"></b> dengan selisih <b data-v="d.wil_buruk.selisih" data-f="jt" data-expect="turun"></b>
+        (pencapaian <b data-v="d.wil_buruk.pct_pencapaian" data-f="pct"></b>).</p>
+      <p>Wilayah dengan selisih terbaik adalah <b data-v="d.wil_baik.nama" data-f="teks"></b> (<b data-v="d.wil_baik.selisih" data-f="jt" data-expect=">d.wil_buruk.selisih"></b>).</p>
+      <p>Wilayah “Tidak Diketahui” menampung kuota yang belum memiliki riwayat wilayah. Karena itu, perbandingan antarwilayah belum sepenuhnya sepadan (lihat Catatan data).</p>
+    </div>
+  </div>
+</section>
+
+<section id="pesanan-status">
+  <h2>Pesanan dan status pencapaian</h2>
+  <p class="sub">Bandingkan jumlah pesanan dan rata-rata nilainya antara pasangan salesperson-kuartal yang mencapai kuota dan yang belum. Satu pasangan berarti satu salesperson pada satu kuartal.</p>
+  <p class="schema">Dasar data: <span class="tag">Pesanan</span> Jumlah dan nilai penjualan <span class="tag">Perbandingan</span> Rata-rata nilai per pesanan
+    <a class="olap" data-olap="p5">Telusuri di OLAP view</a></p>
+  <div class="grid g2">
+    <div class="card"><span class="pq">P5</span><h3>Jumlah dan rata-rata nilai pesanan menurut status kuota</h3><div class="grid g2"><div class="chartbox" style="height:240px"><canvas id="cStatN"></canvas></div><div class="chartbox" style="height:240px"><canvas id="cStatR"></canvas></div></div></div>
+    <div class="card temuan"><h3>Ringkasan temuan</h3>
+      <p>Rata-rata jumlah pesanan per pasangan salesperson-kuartal: <b data-v="d.ppp_t" data-f="bil"></b> saat kuota tercapai dan <b data-v="d.ppp_g" data-f="bil"></b> saat belum tercapai (selisih <b data-v="d.ppp_selisih" data-f="pct" data-expect="<0.15"></b>).</p>
+      <p>Rata-rata nilai per pesanan: <b data-v="d.tercapai.rata_per_pesanan" data-f="rp"></b> saat kuota tercapai dan <b data-v="d.tidak.rata_per_pesanan" data-f="rp"></b> saat belum tercapai. Perbedaan ini menunjukkan pola, bukan bukti penyebab pencapaian.</p>
+    </div>
+  </div>
+</section>
+
+<section id="data">
+  <h2>Catatan data</h2>
+  <p class="sub">Hal-hal di data dan desain struktur data yang perlu diperhatikan saat membaca angka di halaman ini.</p>
+  <div class="card">
+    <div class="find"><span class="ic">!</span><div><b class="t">Kuota tanpa nama sales</b>
+      <b data-v="kualitas.baris_kuota_tanpa_sp" data-f="bil"></b> dari <b data-v="kualitas.baris_kuota" data-f="bil"></b> baris kuota (nilai <b data-v="kualitas.nilai_kuota_tanpa_sp" data-f="jt"></b>)
+      belum terhubung ke nama salesperson. Kuota tersebut tetap masuk total kuota, tetapi tidak muncul pada grafik per salesperson.</div></div>
+    <div class="find"><span class="ic">!</span><div><b class="t">Penjualan tanpa nama sales</b>
+      <b data-v="kualitas.pesanan_tanpa_sp" data-f="bil"></b> dari <b data-v="kualitas.pesanan_total" data-f="bil"></b> pesanan belum terhubung ke nama salesperson. Pesanan tersebut tetap tercatat, tetapi tidak masuk perbandingan pencapaian individu karena tidak memiliki kuota pasangan. Kode -1 berarti salesperson belum diketahui, bukan pesanan online.</div></div>
+    <div class="find"><span class="ic">!</span><div><b class="t">Wilayah kuota belum lengkap</b>
+      <b data-v="kualitas.baris_kuota_tanpa_wilayah" data-f="bil"></b> baris kuota belum memiliki pasangan wilayah dan masuk ke kategori “Tidak Diketahui”, sedangkan penjualan dicatat menurut wilayah pesanan. Karena dasar wilayahnya berbeda, perbandingan kuota dan realisasi per wilayah belum sepenuhnya sepadan.</div></div>
+    <div class="find info"><span class="ic">i</span><div><b class="t">Kuartal tanpa kuota</b>
+      <b data-v="kualitas.n_kuartal_tanpa_kuota" data-f="bil"></b> kuartal punya penjualan tetapi belum ada kuota (nilai penjualannya <b data-v="kualitas.realisasi_kuartal_tanpa_kuota" data-f="jt"></b>). Pencapaian belum bisa dihitung, bukan 0%.</div></div>
+    <div class="find info"><span class="ic">i</span><div><b class="t">Kuota dikelompokkan per kuartal kalender</b>
+      Tanggal pencatatan kuota tidak selalu berada pada awal kuartal. Untuk saat ini, kuota dikelompokkan menurut tahun dan kuartal kalender. Dasar pengelompokan ini sebaiknya dikonfirmasi kembali.</div></div>
+    <div class="find info"><span class="ic">i</span><div><b class="t">Cara menghitung nilai penjualan</b>
+      Nilai penjualan adalah jumlah nilai barang pada detail pesanan (<code>LineTotal</code>), tidak termasuk pajak dan ongkos kirim. Persentase pencapaian dihitung dari total realisasi dibagi total kuota, bukan dari rata-rata persentase per baris.</div></div>
+    <div class="find info"><span class="ic">i</span><div><b class="t">Periode pertama tidak penuh</b>
+      Rentang data dimulai pada 31 Mei 2011, sehingga 2011 Q2 hanya mencakup sebagian kuartal. Perhatikan hal ini saat membandingkannya dengan kuartal lain.</div></div>
+  </div>
+</section>
+
+<section id="rekomendasi">
+  <h2>Rekomendasi</h2>
+  <div class="card recs"><ol>
+    <li><b class="t">Tinjau kebutuhan pendampingan salesperson.</b> <b data-v="d.kons_n" data-f="bil"></b> dari <b data-v="d.sp_n" data-f="bil"></b> salesperson mencapai kuota pada kurang dari separuh kuartal berkuota. Nilai terendah: <b data-v="d.kons_min_ringkas" data-f="teks"></b>.</li>
+    <li><b class="t">Periksa kelengkapan pemetaan wilayah sebelum mengambil keputusan.</b> Selisih terendah saat ini tercatat di <b data-v="d.wil_buruk.nama" data-f="teks"></b> (<b data-v="d.wil_buruk.selisih" data-f="jt"></b>), tetapi sebagian kuota belum memiliki wilayah yang cocok. Gunakan peringkat ini sebagai indikasi awal.</li>
+    <li><b class="t">Baca jumlah dan nilai pesanan sebagai pola, bukan sebab.</b> Rata-rata jumlah pesanan per pasangan salesperson-kuartal adalah <b data-v="d.ppp_t" data-f="bil"></b> saat kuota tercapai dan <b data-v="d.ppp_g" data-f="bil"></b> saat belum tercapai. Perbedaan ini saja belum menjelaskan penyebab pencapaian.</li>
+    <li><b class="t">Lengkapi pemetaan pesanan ke salesperson.</b> Saat ini <b data-v="kualitas.pesanan_tanpa_sp" data-f="bil"></b> dari <b data-v="kualitas.pesanan_total" data-f="bil"></b> pesanan belum terhubung ke salesperson, sehingga tidak dapat digunakan untuk menilai pencapaian individu.</li>
+  </ol></div>
+</section>
+
+<section id="jelajah">
+  <h2>Penjelajah pesanan</h2>
+  <p class="sub">Gunakan filter untuk mempersempit daftar atau cari berdasarkan nomor pesanan. Pesanan yang belum terhubung ke nama sales ditampilkan sebagai “Tidak Diketahui”.</p>
+  <div class="filters">
+    <select id="fTahun"><option value="">Semua tahun</option></select>
+    <select id="fKuartal"><option value="">Semua kuartal</option></select>
+    <select id="fWil"><option value="">Semua wilayah</option></select>
+    <input type="search" id="fCari" placeholder="Cari nomor pesanan">
+  </div>
+  <p class="small muted" id="jInfo"></p>
+  <div class="tscroll"><table id="tPesanan"></table></div>
+  <div class="pager"><button id="pPrev" type="button">Sebelumnya</button><span id="pHal" class="small muted"></span><button id="pNext" type="button">Berikutnya</button></div>
+</section>
+
+<footer class="foot">
+  Sumber: gudang data <code>dw_kelompok_6</code> dan model analisis penjualan. Angka ringkasan diperbarui otomatis saat halaman dibuka.
+</footer>
+</main>
+
+<script src="assets/config.js?v=4"></script>
+<script src="assets/app.js?v=9"></script>
+<script>
+renderNav('analysis');
+document.querySelectorAll('a.olap').forEach(a => { a.href = olapLink(a.dataset.olap); });
+
+// ---------- angka turunan yang dipakai narasi ----------
+function turunan(A, wilayah = A.wilayah) {
+  const d = {}, K = A.kuartal.filter(k => k.pct_pencapaian != null), S = A.salesperson;
+  const urut = [...K].sort((a, b) => b.pct_pencapaian - a.pct_pencapaian);
+  d.q_tinggi = urut[0]; d.q_rendah = urut[urut.length - 1]; d.q_awal = K[0]; d.q_akhir = K[K.length - 1];
+  d.sp_n = S.length; d.sp_top = S[0]; d.sp_bawah = S[S.length - 1];
+  const kons = S.filter(s => s.konsisten_di_bawah);
+  d.kons_n = kons.length; d.kons_nama = kons.map(s => s.nama).join(', ') || 'tidak ada';
+  const minKons = Math.min(...S.map(s => s.pct_kuartal_tercapai).filter(v => v != null));
+  d.kons_min = S.find(s => s.pct_kuartal_tercapai === minKons);
+  d.kons_min_ringkas = S.filter(s => s.pct_kuartal_tercapai === minKons)
+    .map(s => `${s.nama} (${s.kuartal_tercapai} dari ${s.kuartal_berkuota} kuartal)`).join('; ');
+  const W = wilayah.filter(w => !w.wilayah_tidak_diketahui);
+  d.wil_buruk = W[0]; d.wil_baik = W[W.length - 1];
+  d.tercapai = A.status.find(x => x.status === 'Tercapai'); d.tidak = A.status.find(x => x.status === 'Tidak tercapai');
+  d.ppp_t = d.tercapai.pasangan ? d.tercapai.pesanan / d.tercapai.pasangan : undefined;
+  d.ppp_g = d.tidak.pasangan ? d.tidak.pesanan / d.tidak.pasangan : undefined;
+  d.ppp_selisih = d.ppp_t != null && d.ppp_g ? Math.abs(d.ppp_t / d.ppp_g - 1) : undefined;
+  d.npp_selisih = Math.abs(d.tercapai.rata_per_pesanan / d.tidak.rata_per_pesanan - 1);
+  return d;
+}
+
+// ---------- mengisi angka narasi dan memeriksa klaimnya ----------
+// <b data-v="banding.naik" data-f="pct" data-expect="naik">  -> diisi dari M.banding.naik
+// data-expect: naik | turun | >angka | <angka | >jalur.lain | <jalur.lain
+// Jika data tidak lagi mendukung kalimat, angka ditandai merah dan muncul peringatan.
+const ambilJalur = (M, p) => p.split('.').reduce((o, k) => (o == null ? undefined : o[k]), M);
+function isiNarasi(M) {
+  const basi = [];
+  document.querySelectorAll('[data-v]').forEach(el => {
+    const v = ambilJalur(M, el.dataset.v);
+    el.textContent = (fmt[el.dataset.f] || fmt.teks)(v);
+    el.title = 'Dari API: ' + el.dataset.v;
+    let ok = v !== undefined;
+    const e = el.dataset.expect;
+    if (ok && e) {
+      if (e === 'naik') ok = v > 0;
+      else if (e === 'turun') ok = v < 0;
+      else {
+        const pembanding = isNaN(e.slice(1)) ? ambilJalur(M, e.slice(1)) : Number(e.slice(1));
+        ok = e[0] === '>' ? v > pembanding : v < pembanding;
+      }
+    }
+    el.classList.toggle('basi', !ok);
+    if (!ok) basi.push(el.closest('section')?.querySelector('h2')?.textContent || 'Pembuka');
+  });
+  const b = document.getElementById('banner');
+  b.classList.toggle('on', basi.length > 0);
+  b.textContent = basi.length ? `${basi.length} angka di narasi tidak lagi mendukung kalimatnya (bagian: ${[...new Set(basi)].join(', ')}). Tulis ulang kalimat yang ditandai merah.` : '';
+}
+
+
+let periodeP3Siap = false;
+async function muat() {
+  const A = await api('analisis');
+  const K = A.kuartal;
+  if (!periodeP3Siap) {
+    const opsi = K.filter(k => k.kuota > 0);
+    opsi.forEach(k => fP3Periode.add(new Option(k.label + (k.penuh === false ? '*' : ''), `${k.tahun}-${k.kuartal}`)));
+    const awal = [...opsi].reverse().find(k => k.penuh !== false) || opsi[opsi.length - 1];
+    if (awal) fP3Periode.value = `${awal.tahun}-${awal.kuartal}`;
+    periodeP3Siap = true;
+  }
+  const [tahunP3, kuartalP3] = fP3Periode.value ? fP3Periode.value.split('-').map(Number) : [null, null];
+  const W = await api('wilayah', { tahun: tahunP3, kuartal: kuartalP3 });
+  p3Cakupan.textContent = tahunP3 ? `Perbandingan wilayah untuk ${tahunP3} Q${kuartalP3}.` : 'Perbandingan menggabungkan seluruh periode yang tersedia.';
+  const M = Object.assign({}, A, { d: turunan(A, W) });
+  isiNarasi(M);
+  const S = A.salesperson, ST = A.status;
+
+  // Waktu (P4)
+  gambar('cWaktu', 'bar', { labels: K.map(k => k.label), datasets: [
+    { type: 'bar', label: 'Kuota', data: K.map(k => k.kuota > 0 ? k.kuota : null), backgroundColor: '#B8CDBF', yAxisID: 'y' },
+    { type: 'bar', label: 'Realisasi', data: K.map(k => k.realisasi), backgroundColor: WARNA[0], yAxisID: 'y' },
+    { type: 'line', label: '% Pencapaian', data: K.map(k => k.pct_pencapaian == null ? null : k.pct_pencapaian * 100), borderColor: WARNA_GARIS, backgroundColor: WARNA_GARIS, tension: 0, spanGaps: false, yAxisID: 'y2' }] },
+    { scales: { y: { beginAtZero: true, title: { display: true, text: 'Nilai ($)' } }, y2: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: '% Pencapaian' } } } });
+
+  // Salesperson (P1)
+  gambar('cSales', 'bar', { labels: S.map(s => s.nama), datasets: [{ label: '% Pencapaian', data: S.map(s => s.pct_pencapaian * 100), backgroundColor: WARNA[0] }] },
+    { indexAxis: 'y', plugins: { legend: { display: false }, acuan: { nilai: 100, sumbu: 'x' } }, scales: { x: { beginAtZero: true, suggestedMax: 110, title: { display: true, text: '% Pencapaian' } } } });
+  tabel(tSales, [{ k: 'nama', t: 'Nama sales' }, { k: 'jabatan', t: 'Jabatan' }, { k: 'kuota', t: 'Kuota', n: 1, f: fmt.rp }, { k: 'realisasi', t: 'Realisasi', n: 1, f: fmt.rp },
+    { k: 'selisih', t: 'Selisih', n: 1, f: v => (v > 0 ? '+' : '') + fmt.rp(v) }, { k: 'pct_pencapaian', t: '% Pencapaian', n: 1, f: v => v == null ? 'n/a' : fmt.pct(v) },
+    { k: 'status', t: 'Status', f: (v, r) => lencana(v, r.pct_pencapaian) }], S);
+
+  // Konsistensi (P2)
+  gambar('cKons', 'bar', { labels: S.map(s => s.nama), datasets: [{ label: '% kuartal tercapai', data: S.map(s => s.pct_kuartal_tercapai * 100), backgroundColor: S.map(s => s.konsisten_di_bawah ? WARNA[4] : WARNA[0]) }] },
+    { indexAxis: 'y', plugins: { legend: { display: false }, acuan: { nilai: 50, sumbu: 'x' } }, scales: { x: { beginAtZero: true, max: 100, title: { display: true, text: '% kuartal berstatus Tercapai' } }, y: { ticks: { autoSkip: false } } } });
+
+  // Wilayah (P3)
+  gambar('cWil', 'bar', { labels: W.map(w => w.nama), datasets: [{ label: 'Selisih', data: W.map(w => w.selisih), backgroundColor: W.map(w => w.wilayah_tidak_diketahui ? '#9AA7B8' : w.selisih < 0 ? WARNA[4] : WARNA[0]) }] },
+    { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { title: { display: true, text: 'Selisih Realisasi  -  Kuota ($)' } }, y: { ticks: { autoSkip: false } } } });
+
+  // Pesanan dan status (P5)
+  const wr = [WARNA[2], WARNA[4]];
+  gambar('cStatN', 'bar', { labels: ST.map(x => x.status), datasets: [{ data: ST.map(x => x.pesanan), backgroundColor: wr }] },
+    { plugins: { legend: { display: false }, title: { display: true, text: 'Jumlah pesanan' } }, scales: { y: { beginAtZero: true } } });
+  gambar('cStatR', 'bar', { labels: ST.map(x => x.status), datasets: [{ data: ST.map(x => x.rata_per_pesanan), backgroundColor: wr }] },
+    { plugins: { legend: { display: false }, title: { display: true, text: 'Rata-rata nilai per pesanan ($)' } }, scales: { y: { beginAtZero: true } } });
+
+  // Pilihan filter penjelajah
+  const o = await api('filters');
+  o.tahun.forEach(t => fTahun.add(new Option(t, t)));
+  o.kuartal.forEach(k => fKuartal.add(new Option('Q' + k, k)));
+  o.wilayah.forEach(w => fWil.add(new Option(w.nama, w.id)));
+}
+fP3Periode.onchange = () => muat().catch(e => tampilkanError(err, e));
+
+// ---------- penjelajah pesanan (halaman diambil dari server) ----------
+let hal = 1, tunda;
+async function jelajah() {
+  const d = await api('pesanan', { tahun: fTahun.value, kuartal: fKuartal.value, wilayah: fWil.value, cari: fCari.value.trim(), hal });
+  const maks = Math.max(1, Math.ceil(d.total / d.per_hal));
+  jInfo.textContent = fmt.bil(d.total) + ' pesanan sesuai dengan filter.';
+  tPesanan.innerHTML = '<thead><tr><th>Nomor</th><th>Tanggal</th><th>Nama sales</th><th>Wilayah</th><th class="n">Baris</th><th class="n">Unit</th><th class="n">Nilai</th></tr></thead><tbody>' +
+    (d.rows.map(r => `<tr><td>${esc(r.pesanan)}</td><td>${fmt.tgl(r.tanggal)}</td><td>${esc(r.salesperson)}</td><td>${esc(r.wilayah)}</td><td class="n">${fmt.bil(r.baris)}</td><td class="n">${fmt.bil(r.unit)}</td><td class="n">${fmt.rp(r.nilai)}</td></tr>`).join('')
+      || '<tr><td colspan="7" class="muted">Tidak ada pesanan yang cocok. Ubah atau hapus filter.</td></tr>') + '</tbody>';
+  pHal.textContent = `Halaman ${d.hal} dari ${maks}`;
+  pPrev.disabled = d.hal <= 1; pNext.disabled = d.hal >= maks;
+}
+[fTahun, fKuartal, fWil].forEach(s => s.onchange = () => { hal = 1; jelajah().catch(e => tampilkanError(err, e)); });
+fCari.oninput = () => { clearTimeout(tunda); tunda = setTimeout(() => { hal = 1; jelajah().catch(e => tampilkanError(err, e)); }, 300); };
+pPrev.onclick = () => { hal--; jelajah(); };
+pNext.onclick = () => { hal++; jelajah(); };
+
+muat().then(jelajah).catch(e => tampilkanError(err, e));
+</script>
+</body>
+</html>
+
