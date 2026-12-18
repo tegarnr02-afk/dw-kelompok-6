@@ -54,7 +54,7 @@ Dashboard mengarah ke OLAP view melalui `dashboard/dashboard/assets/config.js`. 
 
 Schema sumber ada di `dashboard/olap/schema.xml`, sedangkan definisi MDX P1–P5 ada di `dashboard/olap/query.mdx`. Folder `dashboard/olap/` di repository hanya berisi sebagian halaman/aset; folder itu bukan aplikasi Tomcat lengkap. Paket deployment lengkap tersedia pada [pre-release `v1.0-rc1`](https://github.com/tegarnr02-afk/dw-kelompok-6/releases/tag/v1.0-rc1). Repository privat; penguji harus memiliki akses ke repository untuk mengunduh paket.
 
-**Keamanan deployment:** beberapa JSP pada `WEB-INF/queries/` Tomcat lokal menyimpan parameter koneksi database secara langsung. Pertahankan berkas deployment tersebut di luar Git, dan rotasi kredensial jika pernah dibagikan atau di-commit. Jangan menyalin seluruh folder Tomcat ke repository.
+**Keamanan deployment:** koneksi database untuk P1–P5 dan XMLA dikonfigurasi di berkas deployment, di luar Git. Ganti placeholder password `CHANGE_ME` dengan password akun baca-saja `dw_baca` sebelum menjalankan Tomcat. Pertahankan berkas deployment tersebut di luar Git, dan rotasi kredensial jika pernah dibagikan atau di-commit. Jangan menyalin seluruh folder Tomcat ke repository.
 
 Setelah Tomcat aktif, periksa `http://localhost:8080/olap-penjualan/`, lalu pastikan tautan P1–P5 dari Analysis membuka query yang sesuai.
 
@@ -68,7 +68,7 @@ Query sumber P1–P5 ada di `dashboard/olap/query.mdx`. Bukti gambar yang saat i
 
 ## Rilis
 
-Gunakan checkout repository yang benar dan pastikan file lokal/rahasia tidak terlacak sebelum membuat tag. Ikuti langkah rilis pada README utama; buat tag `v1.0` hanya setelah uji independen dari awal berhasil.
+Gunakan checkout repository yang benar dan pastikan file lokal/rahasia tidak terlacak sebelum membuat tag. Ikuti langkah rilis pada README utama. Uji teknis lokal dari clone bersih telah dilakukan; uji terpisah oleh anggota lain untuk bahan video dosen belum dilakukan dan tidak boleh diklaim sudah selesai.
 
 ```text
 git tag -a v1.0 -m "Rilis dashboard kinerja sales vs target"
@@ -76,4 +76,4 @@ git tag -a v1.0 -m "Rilis dashboard kinerja sales vs target"
 
 ## Status kesiapan
 
-Paket deployment Tomcat/Mondrian/JPivot tidak berada di repository dan dibagikan terpisah. Uji dari clone baru oleh anggota yang bukan penulis README belum selesai; catat hasil uji dan kendalanya sebelum membuat tag `v1.0`.
+Paket deployment Tomcat/Mondrian/JPivot tidak berada di repository dan dibagikan terpisah. Dashboard, API, dan OLAP P1–P5 berhasil diuji lokal dari clone bersih. Uji terpisah oleh anggota yang bukan penulis README tetap belum selesai; lihat catatan persyaratan video pada README utama.

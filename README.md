@@ -44,19 +44,19 @@ Jika nama folder clone berbeda, ganti bagian `dw-kelompok-6` pada URL dengan nam
 1. Pasang Java 8 atau lebih baru dan Apache Tomcat 9. Untuk versi yang dipakai proyek, gunakan Tomcat 9.0.124.
 2. Siapkan aplikasi web lengkap bernama `olap-penjualan`, lalu letakkan hasil ekstraknya langsung di `%CATALINA_HOME%\webapps\olap-penjualan`. Aplikasi lengkap harus memiliki `WEB-INF\lib`, `WEB-INF\classes`, `WEB-INF\queries`, dan `WEB-INF\web.xml`.
 3. **Jangan gunakan `dashboard\olap` sebagai aplikasi Tomcat lengkap.** Folder repository hanya berisi sebagian halaman/aset; `WEB-INF` dan library Mondrian/JPivot tidak disertakan. Paket deployment tersedia sebagai asset pada [pre-release `v1.0-rc1`](https://github.com/tegarnr02-afk/dw-kelompok-6/releases/tag/v1.0-rc1). Repository ini privat, jadi penguji perlu memiliki akses ke repository untuk mengunduhnya.
-4. Ekstrak paket sehingga hasilnya berada di `%CATALINA_HOME%\webapps\olap-penjualan` (bukan folder bertingkat). Pada salinan lokal, cari semua placeholder `CHANGE_ME` di dalam paket dan ganti dengan password database masing-masing. Gunakan database `dw_kelompok_6`, akun baca-saja `dw_baca`, dan jangan commit password atau folder deployment.
+4. Ekstrak paket sehingga hasilnya berada di `%CATALINA_HOME%\webapps\olap-penjualan` (bukan folder bertingkat). Di salinan lokal, ganti semua placeholder `CHANGE_ME` pada konfigurasi P1–P5 dan `WEB-INF\datasources.xml` dengan password akun baca-saja `dw_baca`. Gunakan database `dw_kelompok_6`; jangan commit password atau folder deployment.
 5. Pastikan schema dan query deployment mengikuti `dashboard\olap\schema.xml` dan `dashboard\olap\query.mdx`, kemudian jalankan Tomcat.
 6. Uji `http://localhost:8080/olap-penjualan/` dan tautan P1–P5 pada halaman Analysis. Alamat OLAP Dashboard diatur di `dashboard\dashboard\assets\config.js`.
 
-**Status penting:** paket uji sudah tersedia pada pre-release `v1.0-rc1`. Uji independen dari clone baru masih harus dilakukan; jangan menandai rilis final `v1.0` siap sebelum anggota lain berhasil menjalankan setup dan menguji halaman OLAP.
+**Hasil uji lokal:** clone bersih dan asset OLAP terbaru diuji dengan XAMPP Apache/PHP 8.2.12, MariaDB 10.4.32, Java 8, dan Tomcat 9.0.124. Dashboard, API, dan query OLAP P1–P5 berhasil dibuka; API mengembalikan total kuota `95714000`. Uji ini dilakukan oleh pembuat proyek dengan bantuan Copilot, bukan anggota lain.
 
-## Uji independen dari awal
+## Uji anggota lain (persyaratan video dosen)
 
-Satu anggota yang **bukan penulis README** harus menggunakan checkout baru dan mengikuti panduan ini tanpa mengandalkan langkah lisan dari penulis. Catat versi XAMPP/PHP, MariaDB, Java, dan Tomcat; hasil impor database; respons API; halaman yang berhasil dibuka; serta kendala dan langkah perbaikannya. Sertakan hasil pengujian dalam bahan video paparan pekan 15. Jika ada langkah yang hanya diketahui penulis, perbaiki README lalu ulangi uji.
+Uji lokal di atas tidak menggantikan persyaratan dosen agar satu anggota yang **bukan penulis README** mencoba checkout baru. Jika persyaratan itu dinilai wajib, anggota tersebut tetap perlu mencatat versi XAMPP/PHP, MariaDB, Java, dan Tomcat; hasil impor database; respons API; halaman yang berhasil dibuka; serta kendala dan langkah perbaikannya untuk bahan video paparan pekan 15.
 
 ## Tag rilis
 
-Buat tag hanya setelah paket OLAP tersedia dengan aman, pengujian independen berhasil, dan perubahan rilis sudah di-commit. Pastikan `git status --short` bersih dan tidak ada kredensial lokal terlacak, lalu jalankan:
+Pengujian teknis lokal dari clone bersih berhasil dan paket OLAP sudah tersedia. Namun, pengujian oleh anggota lain yang disebut pada persyaratan video belum dilakukan; jangan menyatakan langkah itu sudah terpenuhi. Pastikan `git status --short` bersih dan tidak ada kredensial lokal terlacak sebelum membuat tag:
 
 ```powershell
 git tag -a v1.0 -m "Rilis dashboard kinerja sales vs target"
