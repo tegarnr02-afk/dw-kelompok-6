@@ -52,7 +52,7 @@ Navigasi antar laman tersedia di navbar. Chart.js dan plugin Sankey dimuat dari 
 
 Dashboard mengarah ke OLAP view melalui `dashboard/dashboard/assets/config.js`. Tomcat harus menjalankan aplikasi `olap-penjualan` dan koneksi Mondrian harus membaca database Star Schema V2 yang sama.
 
-Schema sumber ada di `dashboard/olap/schema.xml`, sedangkan definisi MDX P1–P5 ada di `dashboard/olap/query.mdx`. Folder `dashboard/olap/` di repository hanya berisi sebagian halaman/aset; folder itu bukan aplikasi Tomcat lengkap. Deployment lengkap dibagikan terpisah sebagai `olap-penjualan-tomcat-9.0.124-sanitized.zip` melalui penyimpanan kelompok. Tautan paket harus dicantumkan di README utama setelah tersedia untuk anggota penguji.
+Schema sumber ada di `dashboard/olap/schema.xml`, sedangkan definisi MDX P1–P5 ada di `dashboard/olap/query.mdx`. Folder `dashboard/olap/` di repository hanya berisi sebagian halaman/aset; folder itu bukan aplikasi Tomcat lengkap. Paket deployment lengkap tersedia pada [pre-release `v1.0-rc1`](https://github.com/tegarnr02-afk/dw-kelompok-6/releases/tag/v1.0-rc1). Repository privat; penguji harus memiliki akses ke repository untuk mengunduh paket.
 
 **Keamanan deployment:** beberapa JSP pada `WEB-INF/queries/` Tomcat lokal menyimpan parameter koneksi database secara langsung. Pertahankan berkas deployment tersebut di luar Git, dan rotasi kredensial jika pernah dibagikan atau di-commit. Jangan menyalin seluruh folder Tomcat ke repository.
 
