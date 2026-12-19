@@ -1,21 +1,24 @@
-# Data Warehouse Kelompok 6 — Kinerja Sales vs Target
+# Data Warehouse & OLAP (Kelompok 6) Kinerja Sales vs Target 
 
-Dashboard analisis kuota dan realisasi penjualan AdventureWorks menggunakan Star Schema V2. Panduan ini adalah sumber utama untuk menyiapkan proyek dari checkout baru.
+Repository ini memuat hasil proyek akhir mata kuliah **Data Warehouse & OLAP (DWO)** dengan proses bisnis **Kinerja Sales vs Target** berbasis database sumber `adventureworks`. Rilis pengumpulan ditandai dengan tag **`v1.0`**.
 
-## Isi repository
+## Anggota Kelompok 6
 
-- `dashboard/dashboard/` — halaman Dashboard, Analysis, Eksplorasi, dan API PHP.
-- `dashboard/olap/` — schema Mondrian, query MDX, dan sebagian halaman OLAP.
-- `sql/` — DDL, dump, dan query pemeriksaan. Dump utama: `dw_kelompok_6 (1).sql`.
-- `docs/` — dokumen proyek dan rancangan data warehouse.
-- `etl/` — berkas transformasi Pentaho.
+| Nama Lengkap | NPM | Peran |
+| :--- | :--- | :--- |
+| Rika Nurul Ain | 23082010049 | Project Manager |
+| Putri Andini Rachmatika | 23082010056 | Data Modeler |
+| Eka Wahyudinarti | 23082010069 | ETL Developer |
+| M. Tegar Nur Rachma | 23082010059 | OLAP & Dashboard Developer |
+| Michael Krisna R. | 23082010044 | Dashboard Developer |
 
-## Prasyarat
+## Kelengkapan Pengumpulan
 
-- Windows dengan XAMPP (Apache dan MySQL/MariaDB).
-- Java 8 atau lebih baru dan Apache Tomcat 9 untuk OLAP.
-- Koneksi internet untuk pustaka JavaScript yang dimuat dari CDN.
+- **Laporan PDF:** [Laporan Akhir DWO Kel 6_Kinerja Sales Vs Target.pdf](https://docs.google.com/document/d/1WCIm3FyKOwbItj00LIkJf-zaqrhoRXHex4zNvxfK3hE/edit?tab=t.gi12hog1blnb)
+- **Screenshot Dashboard:** [screenshots](https://docs.google.com/document/d/1WCIm3FyKOwbItj00LIkJf-zaqrhoRXHex4zNvxfK3hE/edit?tab=t.0)
+- **Video Demo:** [video demo](https://drive.google.com/file/d/1ekbp4INxO9YaEIlLLYn-4KlRTe_rJBqI/view?usp=sharing)
 
+---
 ## Menjalankan Dashboard dari awal
 
 1. Clone repository ke folder web XAMPP, misalnya `C:\xampp\htdocs\dw-kelompok-6`.
@@ -50,15 +53,3 @@ Jika nama folder clone berbeda, ganti bagian `dw-kelompok-6` pada URL dengan nam
 
 **Hasil uji lokal:** clone bersih dan asset OLAP terbaru diuji dengan XAMPP Apache/PHP 8.2.12, MariaDB 10.4.32, Java 8, dan Tomcat 9.0.124. Dashboard, API, dan query OLAP P1–P5 berhasil dibuka; API mengembalikan total kuota `95714000`. Uji ini dilakukan oleh pembuat proyek dengan bantuan Copilot, bukan anggota lain.
 
-## Uji anggota lain (persyaratan video dosen)
-
-Uji lokal di atas tidak menggantikan persyaratan dosen agar satu anggota yang **bukan penulis README** mencoba checkout baru. Jika persyaratan itu dinilai wajib, anggota tersebut tetap perlu mencatat versi XAMPP/PHP, MariaDB, Java, dan Tomcat; hasil impor database; respons API; halaman yang berhasil dibuka; serta kendala dan langkah perbaikannya untuk bahan video paparan pekan 15.
-
-## Tag rilis
-
-Pengujian teknis lokal dari clone bersih berhasil dan paket OLAP sudah tersedia. Namun, pengujian oleh anggota lain yang disebut pada persyaratan video belum dilakukan; jangan menyatakan langkah itu sudah terpenuhi. Pastikan `git status --short` bersih dan tidak ada kredensial lokal terlacak sebelum membuat tag:
-
-```powershell
-git tag -a v1.0 -m "Rilis dashboard kinerja sales vs target"
-git push origin v1.0
-```
