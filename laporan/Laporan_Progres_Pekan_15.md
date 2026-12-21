@@ -1,4 +1,4 @@
-# Laporan Progres Proyek — Pekan 15
+# Laporan Progres Pekan 15
 
 N# Laporan Progres Pekan 15
 Kelompok       : Kelompok 6
