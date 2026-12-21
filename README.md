@@ -14,8 +14,8 @@ Repository ini memuat hasil proyek akhir mata kuliah **Data Warehouse & OLAP (DW
 
 ## Kelengkapan Pengumpulan
 
-- **Laporan PDF:** [Laporan Akhir DWO Kel 6_Kinerja Sales Vs Target.pdf](https://docs.google.com/document/d/1WCIm3FyKOwbItj00LIkJf-zaqrhoRXHex4zNvxfK3hE/edit?tab=t.gi12hog1blnb)
-- **Screenshot Dashboard:** [screenshots](https://docs.google.com/document/d/1WCIm3FyKOwbItj00LIkJf-zaqrhoRXHex4zNvxfK3hE/edit?tab=t.0)
+- **Laporan PDF:** [Laporan Akhir DWO Kel 6_Kinerja Sales Vs Target.pdf](https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/laporan/Laporan%20Akhir%20DWO%20Kel%206_Kinerja%20Sales%20Vs%20Target.pdf)
+- **Screenshot Dashboard:** [Screnshot Dashboard](https://github.com/tegarnr02-afk/dw-kelompok-6/blob/main/laporan/Screnshot%20Dashboard.pdf)
 - **Video Demo:** [video demo](https://drive.google.com/file/d/1ekbp4INxO9YaEIlLLYn-4KlRTe_rJBqI/view?usp=sharing)
 
 ---
@@ -25,7 +25,7 @@ Repository ini memuat hasil proyek akhir mata kuliah **Data Warehouse & OLAP (DW
 2. Jalankan Apache dan MySQL/MariaDB dari XAMPP.
 3. Buat database `dw_kelompok_6` dengan collation `utf8mb4_unicode_ci`. Di phpMyAdmin, pilih **Import** lalu impor `sql\dw_kelompok_6 (1).sql`.
 4. Buat akun baca-saja untuk API. Ganti password contoh dengan password lokal yang kuat; jangan masukkan password ke Git atau dokumen bersama.
-
+ 
    ```sql
    CREATE USER 'dw_baca'@'localhost' IDENTIFIED BY 'GANTI_DENGAN_PASSWORD_LOKAL';
    GRANT SELECT ON dw_kelompok_6.* TO 'dw_baca'@'localhost';
